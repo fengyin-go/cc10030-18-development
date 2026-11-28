@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.log_version import normalise_log
 from app.seed import SEED_ROWS
 
 
@@ -14,6 +15,15 @@ class Store:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
+        # 取证授权与取证申请是运营过程中产生的业务对象，种子数据默认为空。
+        self._tables.setdefault("evidence_grant", [])
+        self._tables.setdefault("evidence_request", [])
+        for row in self._tables.get("voyage_log", []):
+            normalise_log(row)
+        for row in self._tables.get("accident_log", []):
+            row["事故编号"] = str(row.get("事故编号") or f"I{row.get('id', '')}")
+            row.setdefault("结案证据摘要", "")
+            row.setdefault("结案证据快照", [])
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)

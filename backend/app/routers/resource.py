@@ -86,6 +86,9 @@ def get_entry(module: str, entry_id: int) -> dict[str, Any]:
 def create_entry(module: str, payload: EntryPayload) -> ActionResult:
     service = require_service(module)
     entry, missing = service.create_entry(payload.values)
+    if entry is None and isinstance(missing, str):
+        # 领域校验失败时第二个返回值是可直接展示的原因。
+        return ActionResult(ok=False, message=missing)
     if missing:
         return ActionResult(ok=False, message=f"缺少必填字段：{'、'.join(missing)}")
     return ActionResult(ok=True, message=f"{service.ENTITY}已登记", entry=entry)
@@ -94,5 +97,27 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    values = dict(payload.values)
+    if payload.remark is not None:
+        values.setdefault("remark", payload.remark)
+    entry, message = service.run_action(entry_id, payload.action.strip(), values)
     return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+# 证据链查询：事故当前可消费的原日志证据，以及取证申请是否足以继续结案。
+# 三段式路径不会被 /{module}/{entry_id} 抢先匹配，固定放在动作接口之后更易读。
+@router.get("/accident_log/{entry_id}/evidence", response_model=dict)
+def get_evidence_chain(entry_id: int) -> dict[str, Any]:
+    service = require_service("accident_log")
+    if service.get_entry(entry_id) is None:
+        raise HTTPException(status_code=404, detail=f"事故记录 {entry_id} 不存在或已归档")
+    return service.evidence_chain(entry_id)
+
+
+@router.get("/evidence_grant/{entry_id}/requests", response_model=dict)
+def list_grant_requests(entry_id: int) -> dict[str, Any]:
+    service = require_service("evidence_grant")
+    items, message = service.list_requests(entry_id)
+    if message:
+        raise HTTPException(status_code=404, detail=message)
+    return {"items": items, "total": len(items)}

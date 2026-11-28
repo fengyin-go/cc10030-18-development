@@ -29,3 +29,5 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 动作的业务参数（日志编号、授权单号、证据申请编号、更正原因等）。
+    values: dict[str, Any] = Field(default_factory=dict)

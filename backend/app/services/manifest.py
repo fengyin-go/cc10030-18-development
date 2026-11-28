@@ -36,7 +36,12 @@ class ManifestService(BaseModuleService):
 
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        values: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         # 幂等校验：重复签认同一舱单不重复更新
         if action == "签发舱单":
             entry = self.get_entry(entry_id)

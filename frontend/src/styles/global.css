@@ -70,3 +70,18 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* 事故取证授权与结案证据链 */
+.evidence-panel { margin: 16px 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.evidence-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.evidence-head h3 { margin: 0; font-size: 15px; }
+.evidence-summary { padding: 8px 10px; border-radius: 6px; font-size: 13px; background: #f8fafc; border: 1px solid var(--border); }
+.evidence-summary.ok { background: #ecfdf3; border-color: #abefc6; color: #067647; }
+.evidence-summary.warn { background: #fef3f2; border-color: #fecdca; color: #b42318; }
+.evidence-checks { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+.evidence-tag { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 10px; background: #eff4ff; color: #3538cd; font-size: 11px; }
+.evidence-conflicts { color: #b42318; font-size: 12px; }
+.evidence-snapshot { background: #f8fafc; border: 1px dashed var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; }
+.evidence-snapshot h4 { margin: 0 0 6px; font-size: 13px; }
+.evidence-close { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
+.evidence-pick { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.create-field em { color: #b42318; font-style: normal; }

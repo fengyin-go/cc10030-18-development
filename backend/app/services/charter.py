@@ -17,7 +17,12 @@ class CharterService(BaseModuleService):
     ACTION_RULES = {"签认合约": "已签认", "调整条款": "待签认", "终止合约": "已终止"}
     NEGATIVE_ACTIONS = []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        values: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         # 终止合约时级联检查：该船舶是否有进行中航次
         if action == "终止合约":
             entry = store.find(self.MODULE, entry_id)

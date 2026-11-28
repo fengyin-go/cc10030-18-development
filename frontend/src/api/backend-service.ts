@@ -29,11 +29,78 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  values: Record<string, unknown> = {},
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, values }),
   })
+  return await response.json()
+}
+
+export type EvidenceRequestView = {
+  request_id: number
+  request_code: string
+  grant_id: number
+  grant_code: string
+  accident_code: string
+  log_id: number
+  log_code: string
+  log_version: number
+  fingerprint: string
+  status: string
+  original: boolean
+  requester: string
+  requested_at: string
+  returned_at: string
+  content: string
+  permission_at_evidence: string
+  permission_now: string
+  grant_revoked_at: string
+  sufficient: boolean
+  reason: string
+}
+
+export type EvidenceChain = {
+  ok: boolean
+  accident_id: number
+  accident_code: string
+  accident_status: string
+  closed: boolean
+  can_close: boolean
+  sufficient: boolean
+  original_request_sufficient: boolean
+  message: string
+  selected_evidence: EvidenceRequestView[]
+  logs: {
+    log_id: number
+    log_code: string
+    versions: number[]
+    selected_version: number | null
+    selected_request_id: number | null
+    original_request_id: number
+    original_request_sufficient: boolean
+    message: string
+    requests: EvidenceRequestView[]
+  }[]
+  grants: {
+    grant_id: number
+    grant_code: string
+    status: string
+    log_code: string
+    log_version: number
+    revoked_at: string
+    revoke_reason: string
+  }[]
+  conflicts: { log_code: string; versions: number[]; reason: string }[]
+  invalid_requests: { request_id: number; reason: string }[]
+  closure_snapshot: Record<string, string | number>[]
+  closed_at: string
+}
+
+export async function loadEvidenceChain(accidentId: number): Promise<EvidenceChain> {
+  const response = await request(`/api/accident_log/${accidentId}/evidence`)
+  if (!response.ok) throw new Error('事故证据链读取失败')
   return await response.json()
 }
 
